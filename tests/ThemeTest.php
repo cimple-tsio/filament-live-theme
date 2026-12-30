@@ -60,6 +60,20 @@ class ThemeTest extends TestCase
         $this->assertStringNotContainsString('color-mix', $chosen);
     }
 
+    public function test_button_text_stays_readable_unless_a_text_colour_is_chosen(): void
+    {
+        $button = '.fi-btn.fi-color-primary:not(.fi-outlined)';
+        $css = Theme::from(['styles' => [
+            'global' => ['base' => ['shared' => ['accent' => '#ffcc00']]],
+            'button-primary' => ['base' => ['light' => ['background' => '#7c3aed', 'color' => '#abcdef']]],
+        ]])->toCss();
+
+        $this->assertStringContainsString('color:var(--lt-button-primary-text, oklch(from #7c3aed ', $css);
+        $this->assertStringContainsString("{$button}{color:#abcdef;--lt-button-primary-text:#abcdef;}", $css);
+        // The accent colour must not take over the chosen text colour, not even on hover.
+        $this->assertStringNotContainsString(';color:oklch(', $css);
+    }
+
     public function test_custom_css_cannot_close_the_style_tag(): void
     {
         $this->assertStringNotContainsStringIgnoringCase('</style', Theme::from(['customCss' => 'a{}</STYLE><script>'])->toCss());

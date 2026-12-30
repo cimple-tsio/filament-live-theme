@@ -125,6 +125,7 @@
             this.past.push(JSON.stringify(this.theme))
             if (this.past.length > HISTORY_LIMIT) this.past.shift()
             this.future = []
+            this.message = null
         }
 
         replaceTheme(theme) {
@@ -136,6 +137,7 @@
         travel(from, to) {
             if (!from.length) return
             to.push(JSON.stringify(this.theme))
+            this.message = null
             this.theme = clean(this.schema, JSON.parse(from.pop()))
             this.commit()
         }
@@ -198,6 +200,15 @@
                 this.addEventListener(type, (event) => event.stopPropagation(), { signal })
             }
 
+            // Pressing a button first ends typing in a field, which redraws the panel. Wait for the click, or it would land on a button that is gone.
+            this.addEventListener('mousedown', (event) => {
+                this.isPressing = event.button === 0 && Boolean(event.composedPath()[0].closest?.('button'))
+            }, { capture: true, signal })
+            window.addEventListener('mouseup', () => {
+                this.isPressing = false
+                if (this.isStale) setTimeout(() => this.isStale && this.render())
+            }, { capture: true, signal })
+
             // An open modal traps focus from a listener on the document. Getting there first, on the window, lets the editor keep it.
             window.addEventListener('focusin', (event) => {
                 if (isOwn(event)) event.stopImmediatePropagation()
@@ -205,6 +216,10 @@
 
             document.addEventListener('pointermove', (event) => {
                 this.hovered = isBlocking(event) ? (this.trailFor(event.target)[0] ?? null) : null
+                // A part is under the pointer when picked, so its normal look can only be read after leaving it.
+                if (!this.isPickHovered || this.selected?.matches(':hover')) return
+                this.isPickHovered = false
+                this.render()
             }, { signal })
 
             document.addEventListener('keydown', (event) => {
@@ -249,7 +264,9 @@
 
         pick(element) {
             this.trail = this.trailFor(element)
-            if (this.trail.length) this.select(this.trail[0].id, this.trail[0].element)
+            if (!this.trail.length) return
+            this.isPickHovered = true
+            this.select(this.trail[0].id, this.trail[0].element)
         }
 
         select(componentId, element = null) {
@@ -293,6 +310,7 @@
         // Saving and sharing
 
         async publish() {
+            const sent = JSON.stringify(clean(this.schema, this.theme))
             this.isPublishing = true
             this.message = null
             this.render()
@@ -300,7 +318,7 @@
                 const response = await fetch(this.config.publishUrl, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': this.config.csrfToken },
-                    body: JSON.stringify({ theme: clean(this.schema, this.theme) }),
+                    body: `{"theme":${sent}}`,
                 })
                 if (!response.ok) {
                     throw new Error({
@@ -310,8 +328,10 @@
                     }[response.status] ?? 'Publishing failed. Your draft is kept, so you can try again.')
                 }
                 this.published = clean(this.schema, (await response.json()).theme)
-                this.theme = structuredClone(this.published)
-                this.message = { text: 'Published. Everyone sees this theme now.' }
+                // Changes made while waiting are not published yet, so they stay as a draft.
+                const isUnchanged = JSON.stringify(clean(this.schema, this.theme)) === sent
+                if (isUnchanged) this.theme = structuredClone(this.published)
+                this.message = { text: isUnchanged ? 'Published. Everyone sees this theme now.' : 'Published, except for your latest changes.' }
             } catch (error) {
                 this.message = { text: error instanceof TypeError ? 'No connection. Your draft is kept.' : error.message, isError: true }
             }
@@ -332,8 +352,9 @@
             try {
                 const theme = JSON.parse(await file.text())
                 if (typeof theme?.styles !== 'object') throw new Error()
-                this.message = { text: 'Theme imported. Publish it to make it live.' }
                 this.replaceTheme(theme)
+                this.message = { text: 'Theme imported. Publish it to make it live.' }
+                this.updateFooter()
             } catch {
                 this.message = { text: 'That file is not a theme exported from here.', isError: true }
                 this.render()
@@ -350,6 +371,8 @@
         }
 
         render() {
+            this.isStale = this.isPressing
+            if (this.isStale) return
             document.body.style.marginInlineEnd = this.isOpen && innerWidth >= 1024 ? `${PANEL_WIDTH}px` : ''
             this.renderLoginPreview()
 
@@ -437,7 +460,11 @@
             const element = css && this.findElement()
             const target = within ? element?.querySelector(within) : element
             if (!target) return null
+            // Without transitions, or this could read a colour that is still halfway to its new value.
+            const transition = target.style.transition
+            target.style.transition = 'none'
             const value = getComputedStyle(target).getPropertyValue(css).trim()
+            target.style.transition = transition
             if (property.type === 'color') return toHex(value)
             const number = parseFloat(value)
             return Number.isFinite(number) ? Math.min(property.max, Math.max(property.min, Math.round(number / property.step) * property.step)) : null
@@ -474,12 +501,19 @@
                 const well = h('span', { class: 'well', style: `--color:${shown ?? 'transparent'}` }, swatch)
                 const text = h('input', {
                     type: 'text', class: 'hex', value: value ?? '', placeholder: shown ?? 'none', spellcheck: 'false', maxlength: '9', 'aria-label': `${property.label} as hex`, 'data-key': `${key}-hex`,
+                    oninput: (event) => {
+                        const typed = event.target.value.trim().toLowerCase()
+                        if (!/^#([0-9a-f]{6}|[0-9a-f]{8})$/.test(typed)) return
+                        well.style.setProperty('--color', typed)
+                        preview(typed)
+                        this.updateFooter()
+                    },
                     onchange: (event) => {
                         const typed = event.target.value.trim().replace(/^#?/, '#').toLowerCase()
                         const hex = /^#[0-9a-f]{3}$/.test(typed) ? '#' + [...typed.slice(1)].map((digit) => digit + digit).join('') : typed
                         if (hex === '#') set(undefined)
                         else if (/^#([0-9a-f]{6}|[0-9a-f]{8})$/.test(hex)) set(hex)
-                        else this.render()
+                        else finish()
                     },
                 })
                 control = [well, text]
@@ -541,8 +575,9 @@
                         this.cssIsChanging = true
                         this.theme.customCss = event.target.value
                         this.applyTheme()
+                        this.updateFooter()
                     },
-                    onchange: () => { this.saveSession(); this.updateFooter() },
+                    onchange: () => this.saveSession(),
                 }),
             ]
         }

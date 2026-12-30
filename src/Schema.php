@@ -73,6 +73,11 @@ class Schema
      */
     private const CONTRAST = 'oklch(from {value} clamp(0, (0.68 - l) * 1000, 1) 0 0)';
 
+    /**
+     * The chosen text colour of the primary button, or a readable one.
+     */
+    private const PRIMARY_TEXT = 'var(--lt-button-primary-text, '.self::CONTRAST.')';
+
     private const DARKER = 'color-mix(in oklab, {value} 88%, black)';
 
     /**
@@ -84,8 +89,8 @@ class Schema
             'global' => self::component('Whole panel', ':root', [
                 'accent' => self::color('Accent colour', [
                     ':root' => self::palette('primary'),
-                    '.fi-btn.fi-color-primary:not(.fi-outlined)' => ['background-color' => '{value}', 'color' => self::CONTRAST],
-                    '.fi-btn.fi-color-primary:not(.fi-outlined):hover' => ['background-color' => self::DARKER, 'color' => self::CONTRAST],
+                    '.fi-btn.fi-color-primary:not(.fi-outlined)' => ['background-color' => '{value}', 'color' => self::PRIMARY_TEXT],
+                    '.fi-btn.fi-color-primary:not(.fi-outlined):hover' => ['background-color' => self::DARKER, 'color' => self::PRIMARY_TEXT],
                     '.fi-btn.fi-color-primary:not(.fi-outlined) > .fi-icon' => ['color' => 'inherit'],
                 ], shared: true, read: ['css' => '--primary-600']),
                 'font' => self::font('Font', [':root' => ['--font-family' => '{value}']]),
@@ -345,15 +350,18 @@ class Schema
      */
     private static function button(): array
     {
+        $text = 'var(--lt-{id}-text, '.self::CONTRAST.')';
+
         return [
-            // Without a hover colour of its own, a restyled button still reacts to the pointer.
+            // Without a hover or text colour of its own, a restyled button still reacts to the pointer and stays readable.
             'background' => self::color('Background', [
-                '&' => ['background-color' => '{value}', '--lt-{id}-from' => '{value}'],
-                '&:hover' => ['background-color' => self::DARKER, '--lt-{id}-from' => self::DARKER],
+                '&' => ['background-color' => '{value}', '--lt-{id}-from' => '{value}', 'color' => $text],
+                '& > .fi-icon' => ['color' => 'inherit'],
+                '&:hover' => ['background-color' => self::DARKER, '--lt-{id}-from' => self::DARKER, 'color' => $text],
             ], read: ['css' => 'background-color']),
             'gradient' => self::background()['gradient'],
             'angle' => self::background()['angle'],
-            'color' => self::color('Text', ['&' => ['color' => '{value}'], '& > .fi-icon' => ['color' => '{value}']], group: 'Text', read: ['css' => 'color']),
+            'color' => self::color('Text', ['&' => ['color' => '{value}', '--lt-{id}-text' => '{value}'], '& > .fi-icon' => ['color' => '{value}']], group: 'Text', read: ['css' => 'color']),
             ...self::border('&:not(:focus-visible)'),
         ];
     }
