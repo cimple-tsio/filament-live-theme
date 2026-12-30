@@ -2,7 +2,7 @@
 
 Click any part of your Filament panel and restyle it live, straight from the browser. No build step and no theme files to edit.
 
-<!-- Add a GIF here: ![Restyling a panel](art/demo.gif) -->
+![Clicking a button in a Filament panel, changing its colours and corners, trying the starter themes and publishing](art/demo.gif)
 
 ## Features
 
