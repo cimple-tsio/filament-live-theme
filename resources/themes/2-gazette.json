@@ -1,0 +1,29 @@
+{
+    "name": "Gazette",
+    "description": "Square corners, serif titles, ink on newsprint",
+    "swatches": ["#1c1b19", "#b3261e", "#eeeeea"],
+    "styles": {
+        "global": {"base": {"shared": {"accent": "#b3261e", "font": "IBM Plex Sans"}}},
+        "page": {"base": {"light": {"background": "#eeeeea"}, "dark": {"background": "#141413"}}},
+        "sidebar": {"base": {"light": {"background": "#eeeeea", "edge": "#1c1b19"}, "dark": {"background": "#141413", "edge": "#55534e"}}},
+        "nav-item": {
+            "base": {"shared": {"radius": 0}, "light": {"color": "#3a3835"}},
+            "hover": {"light": {"background": "#dededa"}},
+            "active": {"shared": {"weight": "bold"}, "light": {"background": "#1c1b19", "color": "#ffffff", "icon": "#ffffff"}, "dark": {"background": "#eeeeea", "color": "#141413", "icon": "#141413"}}
+        },
+        "topbar": {"base": {"shared": {"shadow": "none"}, "light": {"background": "#eeeeea", "borderColor": "#1c1b19"}, "dark": {"background": "#141413", "borderColor": "#55534e"}}},
+        "heading": {"base": {"shared": {"font": "Source Serif 4", "size": 38, "weight": "semibold", "spacing": -0.02}}},
+        "card": {"base": {"shared": {"radius": 0, "shadow": "none"}, "light": {"background": "#fafaf8", "borderColor": "#1c1b19"}, "dark": {"background": "#1c1b19", "borderColor": "#55534e"}}},
+        "stat": {"base": {"shared": {"radius": 0, "shadow": "none", "size": 36}, "light": {"background": "#fafaf8", "borderColor": "#1c1b19"}, "dark": {"background": "#1c1b19", "borderColor": "#55534e"}}},
+        "table": {"base": {"shared": {"radius": 0, "shadow": "none"}, "light": {"background": "#fafaf8", "borderColor": "#1c1b19"}, "dark": {"background": "#1c1b19", "borderColor": "#55534e"}}},
+        "table-header": {"base": {"shared": {"weight": "bold"}, "light": {"background": "#e3e3de"}, "dark": {"background": "#2a2926"}}},
+        "input": {"base": {"shared": {"radius": 0, "shadow": "none"}, "light": {"borderColor": "#1c1b19"}, "dark": {"borderColor": "#7a7770"}}},
+        "button": {"base": {"shared": {"radius": 0, "shadow": "none"}}},
+        "badge": {"base": {"shared": {"radius": 0}}},
+        "tabs": {"base": {"shared": {"radius": 0, "shadow": "none"}, "light": {"borderColor": "#1c1b19"}}},
+        "dropdown": {"base": {"shared": {"radius": 0, "shadow": "hard"}, "light": {"borderColor": "#1c1b19"}}},
+        "modal": {"base": {"shared": {"radius": 0}}},
+        "login-page": {"base": {"light": {"background": "#eeeeea"}, "dark": {"background": "#141413"}}},
+        "login-card": {"base": {"shared": {"radius": 0, "shadow": "hard"}, "light": {"borderColor": "#1c1b19"}}}
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "name": "Harbor",
+    "description": "Deep teal sidebar, calm white work area",
+    "swatches": ["#0c2f36", "#0f766e", "#f3f7f6"],
+    "styles": {
+        "global": {"base": {"shared": {"accent": "#0f766e", "font": "Figtree"}}},
+        "page": {"base": {"light": {"background": "#f3f7f6"}, "dark": {"background": "#07171b"}}},
+        "sidebar": {"base": {"light": {"background": "#0c2f36", "gradient": "#0a4a4c"}, "dark": {"background": "#081f25", "gradient": "#0a3336"}}},
+        "nav-item": {
+            "base": {"shared": {"radius": 8, "padding": 9}, "light": {"color": "#c9dedd", "icon": "#7fa9a8"}, "dark": {"color": "#c9dedd", "icon": "#7fa9a8"}},
+            "hover": {"light": {"background": "#ffffff14"}, "dark": {"background": "#ffffff14"}},
+            "active": {"light": {"background": "#ffffff24", "color": "#ffffff", "icon": "#5eead4"}, "dark": {"background": "#ffffff1f", "color": "#ffffff", "icon": "#5eead4"}}
+        },
+        "nav-group": {"base": {"light": {"color": "#8fb5b4"}, "dark": {"color": "#8fb5b4"}}},
+        "topbar": {"base": {"shared": {"shadow": "none"}, "light": {"background": "#ffffff", "borderColor": "#dbe7e5"}, "dark": {"background": "#081f25", "borderColor": "#16393f"}}},
+        "card": {"base": {"shared": {"radius": 14, "shadow": "small"}, "light": {"borderColor": "#dbe7e5"}, "dark": {"background": "#0b262c", "borderColor": "#16393f"}}},
+        "stat": {"base": {"shared": {"radius": 14, "shadow": "small"}, "light": {"borderColor": "#dbe7e5", "value": "#0c2f36"}, "dark": {"background": "#0b262c", "borderColor": "#16393f"}}},
+        "table": {"base": {"shared": {"radius": 14, "shadow": "small"}, "light": {"borderColor": "#dbe7e5"}, "dark": {"background": "#0b262c", "borderColor": "#16393f"}}}
+    }
+}

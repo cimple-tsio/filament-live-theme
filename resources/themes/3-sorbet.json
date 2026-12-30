@@ -1,0 +1,26 @@
+{
+    "name": "Sorbet",
+    "description": "Soft blended background, big round shapes",
+    "swatches": ["#ffd9c7", "#d6336c", "#d5ecff"],
+    "styles": {
+        "global": {"base": {"shared": {"accent": "#d6336c", "font": "Nunito"}}},
+        "page": {"base": {"shared": {"angle": 135}, "light": {"background": "#ffe9de", "gradient": "#dcefff"}, "dark": {"background": "#2a1420", "gradient": "#101c2c"}}},
+        "sidebar": {"base": {"light": {"background": "#ffffff66"}, "dark": {"background": "#00000033"}}},
+        "nav-item": {
+            "base": {"shared": {"radius": 20, "padding": 9, "weight": "semibold"}},
+            "hover": {"light": {"background": "#ffffff99"}, "dark": {"background": "#ffffff14"}},
+            "active": {"light": {"background": "#ffffff"}, "dark": {"background": "#ffffff1f"}}
+        },
+        "topbar": {"base": {"shared": {"shadow": "none", "borderWidth": 0}, "light": {"background": "#fff4ee"}, "dark": {"background": "#24131d"}}},
+        "heading": {"base": {"shared": {"weight": "bold"}}},
+        "card": {"base": {"shared": {"radius": 26, "shadow": "medium", "borderWidth": 0}, "dark": {"background": "#ffffff0f"}}},
+        "stat": {"base": {"shared": {"radius": 26, "shadow": "medium", "borderWidth": 0}, "dark": {"background": "#ffffff0f"}}},
+        "table": {"base": {"shared": {"radius": 26, "shadow": "medium", "borderWidth": 0}, "dark": {"background": "#ffffff0f"}}},
+        "input": {"base": {"shared": {"radius": 16, "shadow": "none"}}},
+        "button": {"base": {"shared": {"radius": 22, "weight": "bold", "padding": 18}}},
+        "badge": {"base": {"shared": {"radius": 20, "padding": 9}}},
+        "dropdown": {"base": {"shared": {"radius": 18, "shadow": "large"}}},
+        "modal": {"base": {"shared": {"radius": 28}}},
+        "login-card": {"base": {"shared": {"radius": 28, "shadow": "large", "borderWidth": 0}}}
+    }
+}

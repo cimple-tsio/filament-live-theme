@@ -1,0 +1,11 @@
+<?php
+
+namespace Workbench\App\Filament\Resources\Orders\Pages;
+
+use Filament\Resources\Pages\EditRecord;
+use Workbench\App\Filament\Resources\Orders\OrderResource;
+
+class EditOrder extends EditRecord
+{
+    protected static string $resource = OrderResource::class;
+}
