@@ -1,7 +1,7 @@
 ;(() => {
     if (customElements.get('live-theme-editor')) return
 
-    const { clean, compile, fontsUrl } = globalThis.LiveThemeCompiler
+    const { clean, compile, fontsUrl, isSafeCss } = globalThis.LiveThemeCompiler
     const HISTORY_LIMIT = 60
     const PANEL_WIDTH = 328
 
@@ -324,7 +324,7 @@
                     throw new Error({
                         403: 'You are not allowed to change this theme.',
                         419: 'Your session expired. Reload the page and publish again. Your draft is kept.',
-                        422: 'The theme was rejected. Is the custom CSS too long?',
+                        422: 'The theme was rejected. Custom CSS cannot use url() or @import, or be very long.',
                     }[response.status] ?? 'Publishing failed. Your draft is kept, so you can try again.')
                 }
                 this.published = clean(this.schema, (await response.json()).theme)
@@ -352,8 +352,13 @@
             try {
                 const theme = JSON.parse(await file.text())
                 if (typeof theme?.styles !== 'object') throw new Error()
-                this.replaceTheme(theme)
-                this.message = { text: 'Theme imported. Publish it to make it live.' }
+                // Theme files come from other people, so say what they bring along.
+                const customCss = typeof theme.customCss === 'string' && this.config.allowsCustomCss ? theme.customCss : ''
+                const isSafe = isSafeCss(customCss)
+                this.replaceTheme({ ...theme, customCss: isSafe ? customCss : '' })
+                this.message = !isSafe
+                    ? { text: 'Theme imported without its custom CSS, because that tries to load files from elsewhere.', isError: true }
+                    : { text: customCss.trim() ? 'Theme imported. It has custom CSS: check the CSS tab before you publish.' : 'Theme imported. Publish it to make it live.' }
                 this.updateFooter()
             } catch {
                 this.message = { text: 'That file is not a theme exported from here.', isError: true }
@@ -574,6 +579,7 @@
                         if (!this.cssIsChanging) this.remember()
                         this.cssIsChanging = true
                         this.theme.customCss = event.target.value
+                        this.message = isSafeCss(event.target.value) ? null : { text: 'Custom CSS cannot load files with url() or @import, so it is switched off.', isError: true }
                         this.applyTheme()
                         this.updateFooter()
                     },

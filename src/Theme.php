@@ -46,7 +46,22 @@ final readonly class Theme
 
         $customCss = $data['customCss'] ?? '';
 
-        return new self($styles, is_string($customCss) ? mb_substr($customCss, 0, self::MAX_CUSTOM_CSS_LENGTH) : '');
+        return new self($styles, is_string($customCss) && self::isSafeCss($customCss) ? mb_substr($customCss, 0, self::MAX_CUSTOM_CSS_LENGTH) : '');
+    }
+
+    /**
+     * CSS that loads a file can send data from the page to another server, so nothing that loads is allowed.
+     */
+    public static function isSafeCss(string $css): bool
+    {
+        // CSS reads "\75 rl(" as "url(", so look at the text the way a browser does.
+        $plain = preg_replace_callback(
+            '/\\\\(?:([0-9a-f]{1,6})(?:\r\n|[ \t\r\n\f])?|([^\r\n\f]))/i',
+            fn (array $match): string => isset($match[2]) ? $match[2] : (hexdec($match[1]) < 128 ? chr(hexdec($match[1])) : '?'),
+            $css,
+        );
+
+        return $plain !== null && preg_match('/(?:url|src|image|image-set)\(|@import/i', $plain) === 0;
     }
 
     public function withoutCustomCss(): self

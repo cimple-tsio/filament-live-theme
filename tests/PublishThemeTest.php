@@ -68,6 +68,22 @@ class PublishThemeTest extends TestCase
         $this->putJson('/live-theme', ['theme' => self::THEME])->assertOk()->assertJsonPath('theme.customCss', '');
     }
 
+    public function test_custom_css_that_loads_files_is_rejected(): void
+    {
+        $this->signIn();
+
+        $this->putJson('/live-theme', ['theme' => ['styles' => [], 'customCss' => 'body{background:url(https://example.com)}']])
+            ->assertUnprocessable()->assertJsonValidationErrors('theme.customCss');
+        $this->assertSame(0, LiveTheme::query()->count());
+    }
+
+    public function test_unsafe_css_already_in_the_database_is_not_shown(): void
+    {
+        LiveTheme::query()->create(['panel' => 'demo', 'theme' => ['styles' => [], 'customCss' => '@import "https://example.com/x.css";']]);
+
+        $this->get('/login')->assertOk()->assertDontSee('example.com/x.css', false);
+    }
+
     public function test_the_panel_still_works_before_migrating(): void
     {
         Schema::drop('live_themes');

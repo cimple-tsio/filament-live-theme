@@ -55,7 +55,9 @@ Use **Browse** to move around the panel normally, and **Select** to go back to p
 
 ## Configuration
 
-Custom CSS can load outside images and hide parts of the page. To turn it off:
+Themes, including imported files, are checked on the server: only known settings with valid values are kept, and they can never add HTML or scripts.
+
+Custom CSS cannot load anything: `url()` and `@import` are rejected. It can still hide or move parts of the page, so only give access to people you trust, and read the CSS tab after importing someone else's file. To turn custom CSS off:
 
 ```php
 LiveThemePlugin::make()->customCss(false)

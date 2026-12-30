@@ -74,6 +74,48 @@ class ThemeTest extends TestCase
         $this->assertStringNotContainsString(';color:oklch(', $css);
     }
 
+    #[DataProvider('customCss')]
+    public function test_only_custom_css_that_loads_nothing_is_safe(string $css, bool $isSafe): void
+    {
+        $this->assertSame($isSafe, Theme::isSafeCss($css));
+
+        $node = (new ExecutableFinder)->find('node');
+
+        if ($node === null) {
+            $this->markTestSkipped('Node is needed to compare with the live preview.');
+        }
+
+        $process = new Process([$node, '-e', <<<'JS'
+            require(process.argv[1])
+            process.stdout.write(String(globalThis.LiveThemeCompiler.isSafeCss(require('fs').readFileSync(0, 'utf8'))))
+            JS, __DIR__.'/../resources/js/compiler.js']);
+        $process->setInput($css)->mustRun();
+
+        $this->assertSame($isSafe ? 'true' : 'false', $process->getOutput());
+    }
+
+    /**
+     * @return array<string, array{string, bool}>
+     */
+    public static function customCss(): array
+    {
+        return [
+            'plain rules' => ['.fi-logo::before{content:"\201C";letter-spacing:3px}', true],
+            'gradient' => ['.a{background-image:linear-gradient(red,blue)}', true],
+            'emoji and escaped class' => ['.md\:p-2::after{content:"\1F600 ✓"}', true],
+            'url' => ['a{background:url(//example.com)}', false],
+            'uppercase' => ['a{background:URL(//example.com)}', false],
+            'import' => ['@import "//example.com";', false],
+            'image-set' => ['a{background:-webkit-image-set("//example.com" 1x)}', false],
+            'src' => ['a{background:src("//example.com")}', false],
+            'escaped letter' => ['a{background:\75 rl(//example.com)}', false],
+            'escaped with zeros' => ['a{background:\000075rl(//example.com)}', false],
+            'escaped with a line break' => ["a{background:\\75\r\nrl(//example.com)}", false],
+            'simple escape' => ['a{background:u\rl(//example.com)}', false],
+            'escaped import' => ['@\69mport "//example.com";', false],
+        ];
+    }
+
     public function test_custom_css_cannot_close_the_style_tag(): void
     {
         $this->assertStringNotContainsStringIgnoringCase('</style', Theme::from(['customCss' => 'a{}</STYLE><script>'])->toCss());

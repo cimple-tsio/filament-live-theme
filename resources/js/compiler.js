@@ -11,6 +11,14 @@
         return typeof value === 'string' && Object.hasOwn(property.values, value)
     }
 
+    /** CSS that loads a file can send data from the page to another server, so nothing that loads is allowed. */
+    const isSafeCss = (css) => {
+        // CSS reads "\75 rl(" as "url(", so look at the text the way a browser does.
+        const plain = css.replace(/\\(?:([0-9a-f]{1,6})(?:\r\n|[ \t\r\n\f])?|([^\r\n\f]))/gi, (match, code, character) =>
+            character ?? (parseInt(code, 16) < 128 ? String.fromCharCode(parseInt(code, 16)) : '?'))
+        return !/(?:url|src|image|image-set)\(|@import/i.test(plain)
+    }
+
     const eachValue = (schema, theme, callback) => {
         for (const [id, component] of Object.entries(schema.components)) {
             for (const state of schema.states) {
@@ -60,7 +68,8 @@
                 heldCss += rulesFor(entry, (selector) => selector.replaceAll(':hover', ''))
             }
         })
-        return css + heldCss + (theme.customCss ?? '').replaceAll('</', '<\\/')
+        const customCss = theme.customCss ?? ''
+        return css + heldCss + (isSafeCss(customCss) ? customCss.replaceAll('</', '<\\/') : '')
     }
 
     const fontsUrl = (schema, theme) => {
@@ -71,5 +80,5 @@
         return slugs.size ? `https://fonts.bunny.net/css?family=${[...slugs].join('|')}&display=swap` : null
     }
 
-    globalThis.LiveThemeCompiler = { clean, compile, fontsUrl }
+    globalThis.LiveThemeCompiler = { clean, compile, fontsUrl, isSafeCss }
 })()
