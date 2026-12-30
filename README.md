@@ -1,10 +1,25 @@
 # Filament Live Theme
 
-Click any part of your Filament panel and restyle it live, straight from the browser. No build step, no PHP.
+Click any part of your Filament panel and restyle it live, straight from the browser. No build step and no theme files to edit.
 
-## Install
+<!-- Add a GIF here: ![Restyling a panel](art/demo.gif) -->
 
-Requires PHP 8.3 and Filament 5.
+## Features
+
+- **Click to style:** pick the sidebar, buttons, tables, cards, inputs, menus, modals and more, right on the page.
+- **Live preview:** colours, gradients, fonts, corners, shadows and spacing change as you drag.
+- **Light and dark mode:** each has its own colours.
+- **Private drafts:** nobody else sees your changes until you publish. Undo and redo included.
+- **Starter themes:** begin with Harbor, Gazette or Sorbet.
+- **Portable:** export a theme and import it into another project.
+- **Custom CSS:** for everything the controls don't cover.
+
+## Requirements
+
+- PHP 8.3 or later
+- Filament 4 or 5
+
+## Installation
 
 ```bash
 composer require cimple-tsio/filament-live-theme
@@ -12,38 +27,58 @@ php artisan migrate
 php artisan filament:assets
 ```
 
-Add the plugin to your panel, and say who may change the theme:
+Add the plugin to your panel provider and choose who may change the theme:
 
 ```php
 use FilamentLiveTheme\LiveThemePlugin;
 
-$panel->plugin(
-    LiveThemePlugin::make()->authorize(fn ($user) => $user->is_admin)
-);
+public function panel(Panel $panel): Panel
+{
+    return $panel
+        // ...
+        ->plugin(
+            LiveThemePlugin::make()
+                ->authorize(fn ($user) => $user->is_admin)
+        );
+}
 ```
 
-Without `authorize()`, the editor only appears in the `local` environment. The published theme always applies to everyone.
+Replace `is_admin` with your own check. Without `authorize()`, the editor only appears in the `local` environment. The published theme always applies to everyone.
 
-## Use
+## Usage
 
-Press **Customize** in the bottom corner, then click something on the page.
+1. Press **Customize** in the bottom corner of your panel.
+2. Click something on the page and change it.
+3. Press **Publish** to make it live for everyone.
 
-- **Select** picks things to style. **Browse** lets you use the page normally, for example to open another page.
-- Colours belong to light or dark mode, whichever you are looking at. Sizes, fonts and shadows apply to both.
-- Your draft stays in your browser tab until you press **Publish**.
-- **Themes** has starter themes, and lets you export a theme and import it into another project.
+Use **Browse** to move around the panel normally, and **Select** to go back to picking things. Colours apply to the mode you are looking at, light or dark. Sizes, fonts and shadows apply to both.
+
+## Configuration
+
+Custom CSS can load outside images and hide parts of the page. To turn it off:
+
+```php
+LiveThemePlugin::make()->customCss(false)
+```
 
 ## Good to know
 
-- Custom CSS can load outside images and hide parts of the page. Turn it off with `LiveThemePlugin::make()->customCss(false)`.
-- Fonts other than Inter and System are loaded from [Bunny Fonts](https://fonts.bunny.net).
-- Automatic button text colour needs a browser from 2024 or later.
 - Each panel has its own theme.
+- Every font you pick except System loads from [Bunny Fonts](https://fonts.bunny.net).
+- If two people edit at once, the last one to publish wins.
+- The editor works best on a computer screen.
+- Automatic button text colour needs a browser from 2024 or later.
 
-## Develop
+## Development
 
 ```bash
 composer install
-composer demo   # a demo shop at http://127.0.0.1:8000, login is filled in
+composer demo
 composer test
 ```
+
+`composer demo` starts a small demo shop at http://127.0.0.1:8000 with the login filled in.
+
+## License
+
+MIT. See [LICENSE.md](LICENSE.md).

@@ -103,7 +103,7 @@ class LiveThemePlugin implements Plugin
                 'panel' => $panel->getId(),
                 'publishUrl' => $panel->route('live-theme.publish'),
                 'csrfToken' => csrf_token(),
-                'hasDarkMode' => $panel->hasDarkMode() && ! $panel->isDarkModeForced(),
+                'hasDarkMode' => $panel->hasDarkMode() && ! $this->isDarkModeForced($panel),
                 'allowsCustomCss' => $this->allowsCustomCss(),
                 'published' => $this->publishedTheme($panel)->toArray(),
                 'schema' => [
@@ -117,6 +117,14 @@ class LiveThemePlugin implements Plugin
                 ),
             ],
         ]);
+    }
+
+    /**
+     * Early Filament 4 releases use a different name for this method.
+     */
+    protected function isDarkModeForced(Panel $panel): bool
+    {
+        return method_exists($panel, 'isDarkModeForced') ? $panel->isDarkModeForced() : $panel->hasDarkModeForced();
     }
 
     protected function publishedTheme(Panel $panel): Theme
